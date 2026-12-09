@@ -13,7 +13,7 @@ Per 10 Desember 2026, 01.00 WIB. Baca ini dulu saat melanjutkan.
 | Tahap 1: scoring broker di Rust | Selesai, setara dengan Python |
 | Tahap 2: komponen dan tag di Rust | **Selesai** (2.1, 2.2a, 2.2b, 2.2c); `PgSource` belum dijalankan pada database hidup |
 | Tahap 3a: `technical/` dan `setup/` di Rust | **Selesai** (kode murni, parameter belum dibekukan) |
-| Tahap 3b: hitungan frekuensi A/B/C | **Selesai**, hasil di `V2-FREKUENSI-ABC.md`: B hanya 66 ticker-hari dalam 210 hari (butuh 300) |
+| Tahap 3b: hitungan frekuensi A/B/C | **Selesai**, hasil di `V2-FREKUENSI-ABC.md`: B 353 ticker-hari dalam 938 hari (retrospektif, cukup); laju forward 0,38/hari |
 | Tahap 3c: keputusan parameter dan pembekuan | **Menunggu pemilik** (lihat bagian Menunggu jawaban) |
 | Tahap 4 dan seterusnya | Belum |
 
@@ -28,7 +28,7 @@ Per 10 Desember 2026, 01.00 WIB. Baca ini dulu saat melanjutkan.
 
 ## Menunggu jawaban pemilik
 
-0. **Frekuensi B terlalu jarang** (66 dari 300 yang dibutuhkan dalam 210 hari). Pilih: perpanjang periode ke 2023 (asal data sudah dicek 10 Desember: backfill dari sumber yang sama, `bpi3` dihitung 21 November, jadi **retrospektif saja**) atau longgarkan parameter. Rincian di `V2-FREKUENSI-ABC.md`.
+0. **Frekuensi B** (hitungan 938 hari, 10 Desember): retrospektif **cukup** dengan parameter usulan (353 sinyal pada 268 hari), tetapi laju forward hanya 0,38 per hari, jadi 300 sinyal butuh lebih dari 3 tahun. Putuskan: terima, longgarkan, atau syarat forward lain. [Catatan lama:] dalam 210 hari B hanya 66 dari 300. Pilih: perpanjang periode ke 2023 (asal data sudah dicek 10 Desember: backfill dari sumber yang sama, `bpi3` dihitung 21 November, jadi **retrospektif saja**) atau longgarkan parameter. Rincian di `V2-FREKUENSI-ABC.md`.
 
 1. **"IDX tetap Python"?** Usul: ya. Percobaan lanjutan dengan profil browser lain ditolak pengaman Claude Code.
 
@@ -113,7 +113,11 @@ hari**, kurang dari seperlima syarat 300. Pelonggaran satu angka paling banyak m
 sejak 2 Januari 2023 (938 sesi), bukan hanya ~25 sesi; asal data sebelum 2 November 2026 sudah diperiksa: backfill (910 sesi, diambil 27 September sampai 13 November 2026), tidak point-in-time, cakupan 98 sampai 99% nilai transaksi. `TechParams`
 (default = usulan) ditambahkan supaya parameter bisa diubah satu per satu dan nanti dibekukan.
 
-Tahap 3c (menunggu pemilik): putuskan perpanjang periode atau longgarkan, lalu bekukan parameter (nomor versi + hash).
+**Ditambah 10 Desember 2026:** ekspor 1.100 sesi (`parity/export4.sql`, 73 MB) dan hitungan 938 hari (2023 sampai 2026,
+retrospektif): B 353 ticker-hari pada 268 hari dari 149 saham, tersebar antar tahun. Syarat F.2 retrospektif terpenuhi
+tanpa melonggarkan. Masalahnya laju forward (0,38/hari): 300 sinyal butuh sekitar 790 hari bursa.
+
+Tahap 3c (menunggu pemilik): putuskan parameter untuk uji forward, lalu bekukan (nomor versi + hash).
 
 ## Status GitHub (dicek 9 Desember 2026 malam, setelah push tahap 2.1; ketiganya sinkron dengan remote)
 
