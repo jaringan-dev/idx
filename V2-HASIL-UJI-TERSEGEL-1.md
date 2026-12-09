@@ -40,3 +40,11 @@ Perkiraan saya sebelumnya ("sekitar 353 sinyal B") adalah jumlah di seluruh 2023
 1. **Biarkan forward berjalan** dengan parameter 2.0.0 (laju 0,33 sampai 0,42 sinyal B per hari; 300 sinyal butuh 2 sampai 3 tahun). Bangun perekam harian v2 (tahap 4) supaya sinyal dicatat pada harinya.
 2. **Daftarkan pertanyaan tambahan untuk forward** (mis. A dibanding semesta) sebelum data forward masuk.
 3. Selesaikan komponen yang belum ada: keluar setelah trigger (D.5), skema v2, perekam harian.
+
+## Catatan biaya (diverifikasi pemilik, 9 Desember 2026)
+
+Tarif broker pemilik untuk saham reguler: fee beli 0,15% + fee jual 0,25% (sudah termasuk PPh final jual 0,1%, levy, PPN) = **0,40% pulang-pergi**,
+sama dengan 0,4% yang dipakai di register dan di `final_test.rs`. Tidak termasuk di angka itu: bea meterai Rp10.000 per hari bila nilai transaksi
+> Rp10 juta (tetap, bukan persen; 0,1% untuk transaksi Rp10 juta dan 0,01% untuk Rp100 juta) dan biaya datafeed Rp16.650 per bulan (diabaikan).
+Selisih spread (1 tick) dan dampak pasar tetap asumsi tersendiri. Tarif ETF, right, dan warrant berbeda (0,15% + 0,15%) dan tidak dipakai di uji ini.
+Tidak ada angka yang diubah; uji beku tetap berlaku.
