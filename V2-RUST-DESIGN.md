@@ -58,12 +58,12 @@ Isi `vg-core` (disetujui pemilik, 9 Desember 2026). Folder dibuat saat ada isiny
 | `concentration/` | BPI, konsentrasi pembeli bersih | B | ada |
 | `orderflow/` | HAKA/HAKI | B | ada |
 | `cohort/` | daftar broker, rentang pasti, divergensi ritel | B | ada |
-| `anomaly/` | wash | B | tahap 2 |
-| `components/` | arus asing, ATR, kekuatan relatif, KSEI | B | tahap 2 |
-| `tags/` | klasifikasi tag | B | tahap 2 |
+| `anomaly/` | wash | B | ada |
+| `components/` | arus asing, ATR, kekuatan relatif (KSEI: pemuat di `vg-db`) | B | ada |
+| `tags/` | klasifikasi tag | B | ada |
 | `technical/` | EMA, squeeze, breakout, support/resistance, rezim | C | tahap 3 |
 | `setup/` | status, zona, trigger sebagai mesin keadaan | D | tahap 3 |
-| `params.rs` | semua ambang, bernomor versi dan ber-hash | semua | tahap 2 |
+| `params.rs` | semua ambang; nomor versi dan hash menyusul | semua | ada (nilai Python) |
 
 Lapisan B (bandarmologi) dan C (`technical/`) tidak saling mengimpor; hanya `setup/` yang menggabungkan.
 `evaluation/` tidak dibuat sekarang: penilaian tag tetap di Python (lihat akhir bagian 3). Test berada di dalam tiap

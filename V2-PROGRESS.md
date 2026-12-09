@@ -1,6 +1,6 @@
 # Catatan progres Vektor Gauss v2
 
-Per 9 Desember 2026, 20.59 WIB. Baca ini dulu saat melanjutkan.
+Per 9 Desember 2026, 21.20 WIB. Baca ini dulu saat melanjutkan.
 
 ## Posisi sekarang
 
@@ -11,7 +11,8 @@ Per 9 Desember 2026, 20.59 WIB. Baca ini dulu saat melanjutkan.
 | Tahap 0b: akses IDX dari Rust | **Gagal** (403 Cloudflare) |
 | Tahap 0c: ukur kecepatan sekarang | Belum; perlu izin SSH baca-saja |
 | Tahap 1: scoring broker di Rust | Selesai, setara dengan Python |
-| Tahap 2 dan seterusnya | Belum |
+| Tahap 2: komponen dan tag di Rust | **Bagian murni selesai** (2.1); `vg-db` dan kesetaraan data asli belum |
+| Tahap 3 dan seterusnya | Belum |
 
 ## Keputusan yang sudah diambil
 
@@ -28,10 +29,19 @@ Per 9 Desember 2026, 20.59 WIB. Baca ini dulu saat melanjutkan.
 
 ## Langkah berikutnya
 
-**Tahap 2: komponen dan tag di Rust.** Urutannya:
-1. `params.rs` dan kontrak masukan (riwayat 26 sesi, IHSG, KSEI, free float, keterbukaan).
-2. `anomaly/`, `components/`, `tags/` disalin dari `engine._components` dan `engine._classify`, dengan test.
-3. `vg-db` baca-saja, lalu kesetaraan pada >= 20 sesi asli (ekspor data produksi perlu izin lagi).
+**Tahap 2.1 selesai (9 Desember 2026, malam):** `params`, `anomaly` (wash), `components` (bagian turunan harga dari
+`_components`) dan `tags` (`_classify`, 40 tag) ada di `vg-core`. Kesetaraan diuji diferensial: `parity/tags_gen.py`
+menjalankan kode produksi Python pada 2.500 kasus acak (2.156 saham diperdagangkan), `tests/tags_parity.rs`
+membandingkannya; semua tag pernah menyala dan dua mutasi ambang uji tertangkap. Fixture 6 MB tidak di-commit
+(`.gitignore`); tanpa file itu test hanya mencetak SKIPPED.
+
+Yang **belum** ada di Rust, karena membaca database: pemuat KSEI (`_ksei_metrics`, `ksei2_from_rows`), free float,
+keterbukaan (`_disclosure_*`), `_broker_metrics`, `_apply_scoring`, dan `_bars`/kalender/IHSG. Nilainya sekarang diisi
+pemanggil lewat `Components`.
+
+Tahap 2.2:
+1. `vg-db` baca-saja: pemuat di atas, termasuk `ksei2_from_rows` dan `direction2_from_rows` (fungsi murni di Python).
+2. Kesetaraan pada >= 20 sesi asli (ekspor data produksi perlu izin lagi).
 
 Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIME` muncul.
 
@@ -41,7 +51,7 @@ Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIM
 |---|---|
 | `idx` (publik) | sudah di-push sampai `428900f` |
 | `vektor-gauss-idx` | sudah di-push sampai `426189d` (catatan deploy U1) |
-| `vektor-gauss-rs` (privat) | sudah di-publish sampai `7051ae4` |
+| `vektor-gauss-rs` (privat) | punya commit lokal tahap 2.1 yang belum di-push; terakhir di-publish `7051ae4` |
 
 **U1** (tiga kolom di `/stock`) sudah di-deploy ke VPS 9 Desember pagi.
 
