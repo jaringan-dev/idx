@@ -57,7 +57,9 @@ Isi `vg-core` (disetujui pemilik, 9 Desember 2026). Folder dibuat saat ada isiny
 | `contracts/` | `market`, `ownership` (KSEI, free float, keterbukaan), `signal` | masukan, keluaran | `market`, `signal` ada |
 | `concentration/` | BPI, konsentrasi pembeli bersih | B | ada |
 | `orderflow/` | HAKA/HAKI | B | ada |
-| `cohort/` | daftar broker, rentang pasti, divergensi ritel | B | ada |
+| `cohort/` | daftar broker, rentang pasti, divergensi ritel, metrik broker harian | B | ada |
+| `ownership/` | KSEI bulanan: porsi dan perubahan 3 bulan | B | ada |
+| `disclosure/` | arah keterbukaan (v1, v2), pengecualian bukan jual-beli pasar | B | ada |
 | `anomaly/` | wash | B | ada |
 | `components/` | arus asing, ATR, kekuatan relatif (KSEI: pemuat di `vg-db`) | B | ada |
 | `tags/` | klasifikasi tag | B | ada |

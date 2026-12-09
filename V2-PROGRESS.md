@@ -1,6 +1,6 @@
 # Catatan progres Vektor Gauss v2
 
-Per 9 Desember 2026, 21.20 WIB. Baca ini dulu saat melanjutkan.
+Per 9 Desember 2026, 21.50 WIB. Baca ini dulu saat melanjutkan.
 
 ## Posisi sekarang
 
@@ -11,7 +11,7 @@ Per 9 Desember 2026, 21.20 WIB. Baca ini dulu saat melanjutkan.
 | Tahap 0b: akses IDX dari Rust | **Gagal** (403 Cloudflare) |
 | Tahap 0c: ukur kecepatan sekarang | Belum; perlu izin SSH baca-saja |
 | Tahap 1: scoring broker di Rust | Selesai, setara dengan Python |
-| Tahap 2: komponen dan tag di Rust | **Bagian murni selesai** (2.1); `vg-db` dan kesetaraan data asli belum |
+| Tahap 2: komponen dan tag di Rust | 2.1 dan logika murni pemuat (2.2a) selesai; `vg-db` dan kesetaraan data asli belum |
 | Tahap 3 dan seterusnya | Belum |
 
 ## Keputusan yang sudah diambil
@@ -35,13 +35,21 @@ menjalankan kode produksi Python pada 2.500 kasus acak (2.156 saham diperdagangk
 membandingkannya; semua tag pernah menyala dan dua mutasi ambang uji tertangkap. Fixture 6 MB tidak di-commit
 (`.gitignore`); tanpa file itu test hanya mencetak SKIPPED.
 
-Yang **belum** ada di Rust, karena membaca database: pemuat KSEI (`_ksei_metrics`, `ksei2_from_rows`), free float,
-keterbukaan (`_disclosure_*`), `_broker_metrics`, `_apply_scoring`, dan `_bars`/kalender/IHSG. Nilainya sekarang diisi
-pemanggil lewat `Components`.
+**Tahap 2.2a selesai (9 Desember 2026, malam):** logika murni pemuat sudah di `vg-core`: `ownership/` (KSEI v1 dan
+`ksei2_from_rows`), `disclosure/` (`non_market_reason`, arah v1 dan v2), `cohort/metrics.rs` (`_broker_metrics`) dan
+`Components::apply_*` (menyalin hasil ke komponen, seperti `compute_day`). `parity/loaders_gen.py` menjalankan fungsi
+produksi Python dengan kursor palsu (tanpa database) pada 3.000 kasus; `tests/loaders_parity.rs` membandingkan. Tiga
+mutasi uji (ambang scripless, pola keterbukaan, urutan seri broker) tertangkap setelah generator diperbaiki; dua di
+antaranya lolos pada percobaan pertama karena kasusnya belum menyentuh batas itu.
 
-Tahap 2.2:
-1. `vg-db` baca-saja: pemuat di atas, termasuk `ksei2_from_rows` dan `direction2_from_rows` (fungsi murni di Python).
-2. Kesetaraan pada >= 20 sesi asli (ekspor data produksi perlu izin lagi).
+Yang **belum** ada di Rust: semua pembacaan database. Dua hal memang SQL, bukan logika murni, jadi ikut `vg-db` apa adanya:
+free float (`_free_float`, termasuk cek reset harga referensi) dan hitungan keterbukaan 5/20 hari. Juga `_bars`, kalender,
+IHSG, `_share_changes`, dan urutan `compute_day`.
+
+Tahap 2.2b:
+1. `vg-db` baca-saja (driver Postgres, pemuat di atas). Menulis dan menguji ini butuh database; tanpa ekspor produksi
+   tidak ada yang bisa dijalankan.
+2. Kesetaraan pada >= 20 sesi asli (ekspor data produksi baca-saja **perlu izin pemilik lagi**).
 
 Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIME` muncul.
 
@@ -49,9 +57,9 @@ Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIM
 
 | Repo | Status |
 |---|---|
-| `idx` (publik) | sudah di-push sampai `428900f` |
+| `idx` (publik) | sinkron dengan remote |
 | `vektor-gauss-idx` | sudah di-push sampai `426189d` (catatan deploy U1) |
-| `vektor-gauss-rs` (privat) | sudah di-push sampai `f8f627c` (tahap 2.1) |
+| `vektor-gauss-rs` (privat) | sudah di-push sampai `f8f627c` (tahap 2.1); commit lokal `deeb2d0` (tahap 2.2a) belum di-push |
 
 **U1** (tiga kolom di `/stock`) sudah di-deploy ke VPS 9 Desember pagi.
 
