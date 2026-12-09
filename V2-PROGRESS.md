@@ -45,13 +45,13 @@ Tahap 2.2:
 
 Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIME` muncul.
 
-## Status GitHub (dicek 9 Desember 2026 malam; ketiganya bersih dan sinkron dengan remote)
+## Status GitHub (dicek 9 Desember 2026 malam, setelah push tahap 2.1; ketiganya sinkron dengan remote)
 
 | Repo | Status |
 |---|---|
 | `idx` (publik) | sudah di-push sampai `428900f` |
 | `vektor-gauss-idx` | sudah di-push sampai `426189d` (catatan deploy U1) |
-| `vektor-gauss-rs` (privat) | punya commit lokal tahap 2.1 yang belum di-push; terakhir di-publish `7051ae4` |
+| `vektor-gauss-rs` (privat) | sudah di-push sampai `f8f627c` (tahap 2.1) |
 
 **U1** (tiga kolom di `/stock`) sudah di-deploy ke VPS 9 Desember pagi.
 
