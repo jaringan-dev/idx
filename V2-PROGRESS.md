@@ -1,6 +1,6 @@
 # Catatan progres Vektor Gauss v2
 
-Per 9 Desember 2026, 22.00 WIB. Baca ini dulu saat melanjutkan.
+Per 9 Desember 2026, 23.00 WIB. Baca ini dulu saat melanjutkan.
 
 ## Posisi sekarang
 
@@ -11,7 +11,7 @@ Per 9 Desember 2026, 22.00 WIB. Baca ini dulu saat melanjutkan.
 | Tahap 0b: akses IDX dari Rust | **Gagal** (403 Cloudflare) |
 | Tahap 0c: ukur kecepatan sekarang | Belum; perlu izin SSH baca-saja |
 | Tahap 1: scoring broker di Rust | Selesai, setara dengan Python |
-| Tahap 2: komponen dan tag di Rust | 2.1, 2.2a dan kesetaraan data asli (2.2b) selesai; `vg-db` (pembacaan database) belum |
+| Tahap 2: komponen dan tag di Rust | **Selesai** (2.1, 2.2a, 2.2b, 2.2c); `PgSource` belum dijalankan pada database hidup |
 | Tahap 3 dan seterusnya | Belum |
 
 ## Keputusan yang sudah diambil
@@ -68,8 +68,19 @@ jadi cek reset harga referensi untuk free float bulan September tidak lengkap. `
 `done_by_price`, tidak diekspor). Kriteria M2 ("sama pada >= 20 sesi asli") terpenuhi untuk 16 sesi secara persis dan 4
 sesi dengan penjelasan di atas.
 
-Tahap 2.2c: `vg-db` baca-saja (driver Postgres; pemuat di atas ditulis sebagai SQL, termasuk pemilihan baris yang kini ada
-di skrip Python), diuji pada database nyata lewat jalur yang sama.
+**Tahap 2.2c, `vg-db` (9 Desember 2026, malam):** crate `vg-db` memuat satu sesi dengan 16 pernyataan SQL (tidak ada yang per
+saham), memetakan sel teks ke tipe `vg-core`, dan `vg-core::evaluate_ticker` merakitnya seperti isi loop `compute_day`.
+Pemilihan baris yang tadinya di skrip Python (KSEI tersedia, aturan free float, hitungan keterbukaan) kini SQL di
+`vg-db`. Diuji pada database nyata, baca-saja: `tests/live_parity.rs` menjalankan SQL yang sama lewat `psql` dan
+membandingkan dengan `signal_components` dan `signal_log`: **16 sesi (18 November sampai 9 Desember), 13.306 saham-sesi,
+nol selisih** pada 42 kolom, `data_flags`, dan semua tag, termasuk `aggr_*` dan `FLOAT2`. Dua mutasi SQL diuji: umur free
+float tertangkap (10 selisih); cabang `month_end + 7` pada KSEI v2 **tidak** tertangkap karena pada data terbaru cabang
+`fetched_at` selalu menutupinya (hanya berlaku untuk bulan yang di-backfill).
+
+Batas: jalur `psql` dipakai karena `sshd` VPS memakai `AllowTcpForwarding remote`, sehingga program di laptop tidak bisa
+menyambung ke Postgres (saya tidak menyiasatinya). Karena itu `PgSource` (driver `postgres`, protokol simple-query)
+lulus kompilasi dan clippy tetapi **belum pernah dijalankan pada database hidup**; itu terjadi saat kode berjalan di VPS
+(tahap 6). Sesi 12 sampai 17 November tidak diulang di sini (lihat 2.2b).
 
 Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIME` muncul.
 
@@ -79,7 +90,7 @@ Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIM
 |---|---|
 | `idx` (publik) | sinkron dengan remote |
 | `vektor-gauss-idx` | sudah di-push sampai `426189d` (catatan deploy U1) |
-| `vektor-gauss-rs` (privat) | sudah di-push sampai `f8f627c` (tahap 2.1); `deeb2d0` (2.2a) juga sudah di-push; commit tahap 2.2b belum |
+| `vektor-gauss-rs` (privat) | sudah di-push sampai `f8f627c` (tahap 2.1); tahap 2.2a dan 2.2b juga; commit tahap 2.2c baru dibuat |
 
 **U1** (tiga kolom di `/stock`) sudah di-deploy ke VPS 9 Desember pagi.
 
