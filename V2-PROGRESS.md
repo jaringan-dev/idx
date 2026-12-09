@@ -1,6 +1,6 @@
 # Catatan progres Vektor Gauss v2
 
-Per 9 Desember 2026, 21.50 WIB. Baca ini dulu saat melanjutkan.
+Per 9 Desember 2026, 22.00 WIB. Baca ini dulu saat melanjutkan.
 
 ## Posisi sekarang
 
@@ -11,7 +11,7 @@ Per 9 Desember 2026, 21.50 WIB. Baca ini dulu saat melanjutkan.
 | Tahap 0b: akses IDX dari Rust | **Gagal** (403 Cloudflare) |
 | Tahap 0c: ukur kecepatan sekarang | Belum; perlu izin SSH baca-saja |
 | Tahap 1: scoring broker di Rust | Selesai, setara dengan Python |
-| Tahap 2: komponen dan tag di Rust | 2.1 dan logika murni pemuat (2.2a) selesai; `vg-db` dan kesetaraan data asli belum |
+| Tahap 2: komponen dan tag di Rust | 2.1, 2.2a dan kesetaraan data asli (2.2b) selesai; `vg-db` (pembacaan database) belum |
 | Tahap 3 dan seterusnya | Belum |
 
 ## Keputusan yang sudah diambil
@@ -46,10 +46,30 @@ Yang **belum** ada di Rust: semua pembacaan database. Dua hal memang SQL, bukan 
 free float (`_free_float`, termasuk cek reset harga referensi) dan hitungan keterbukaan 5/20 hari. Juga `_bars`, kalender,
 IHSG, `_share_changes`, dan urutan `compute_day`.
 
-Tahap 2.2b:
-1. `vg-db` baca-saja (driver Postgres, pemuat di atas). Menulis dan menguji ini butuh database; tanpa ekspor produksi
-   tidak ada yang bisa dijalankan.
-2. Kesetaraan pada >= 20 sesi asli (ekspor data produksi baca-saja **perlu izin pemilik lagi**).
+**Tahap 2.2b, kesetaraan pada data asli (9 Desember 2026, malam):** ekspor baca-saja (`parity/export2.sql`, role `vg_ro`,
+20 sesi 12 November sampai 9 Desember, 36 MB, disimpan di luar repo) dijalankan lewat jalur murni `vg-core`
+(`tests/real_tags.rs`) dan dibandingkan dengan yang disimpan produksi (`signal_components`, `signal_log`).
+
+| Hasil | Angka |
+|---|---|
+| Saham-sesi dibandingkan | 16.636 (tidak ada selisih keberadaan baris) |
+| Sesi 18 November sampai 9 Desember (16 sesi, 13.306 saham-sesi) | **nol selisih** pada 47 kolom dan pada semua tag |
+| Sesi 12 sampai 17 November (4 sesi, 3.330 saham-sesi) | selisih di batas pasti broker (`bkr_foreign_net_lo/hi`, `finst_*`, `retail_div_state`), satu `rs_ihsg_20d` (BUVA), dan 88 tag `BROKER2-*` / `FOREIGN-INST2` yang hanya menyala di Rust |
+
+Sebab 4 sesi awal: nilai tersimpan dihitung sebelum ruleset 2026-11-21.1 (commit produksi `d5f0bcd`: broker asing dorman
+keluar dari batas pasti; retur memakai reset harga referensi IDX) dan tidak dihitung ulang. Bukti: fungsi produksi
+Python pada masukan yang sama menghasilkan angka yang sama dengan Rust pada seluruh 3.330 kasus itu (batas). Yang
+belum dibuktikan langsung: bahwa nilai tersimpan memang berasal dari kode sebelum `d5f0bcd`; itu penjelasan yang paling
+cocok dengan riwayat commit, bukan hasil uji. `data_flags` tersimpan sebagai `sorted(set(...))`; test menyesuaikan.
+
+Batas uji ini: sebagian logika pemilihan baris (ketersediaan baris KSEI, aturan free float, hitungan keterbukaan)
+dikerjakan skrip Python `parity/tags_real.py`, bukan Rust, dan itu belum diuji terpisah; jendela harga mulai 8 Oktober,
+jadi cek reset harga referensi untuk free float bulan September tidak lengkap. `aggr_*` tidak dibandingkan (butuh
+`done_by_price`, tidak diekspor). Kriteria M2 ("sama pada >= 20 sesi asli") terpenuhi untuk 16 sesi secara persis dan 4
+sesi dengan penjelasan di atas.
+
+Tahap 2.2c: `vg-db` baca-saja (driver Postgres; pemuat di atas ditulis sebagai SQL, termasuk pemilihan baris yang kini ada
+di skrip Python), diuji pada database nyata lewat jalur yang sama.
 
 Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIME` muncul.
 
@@ -59,7 +79,7 @@ Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIM
 |---|---|
 | `idx` (publik) | sinkron dengan remote |
 | `vektor-gauss-idx` | sudah di-push sampai `426189d` (catatan deploy U1) |
-| `vektor-gauss-rs` (privat) | sudah di-push sampai `f8f627c` (tahap 2.1); commit lokal `deeb2d0` (tahap 2.2a) belum di-push |
+| `vektor-gauss-rs` (privat) | sudah di-push sampai `f8f627c` (tahap 2.1); `deeb2d0` (2.2a) juga sudah di-push; commit tahap 2.2b belum |
 
 **U1** (tiga kolom di `/stock`) sudah di-deploy ke VPS 9 Desember pagi.
 
