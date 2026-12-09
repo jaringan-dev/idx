@@ -64,11 +64,32 @@ likuid.
 - Dengan parameter usulan, **B terlalu jarang untuk diuji dalam 210 hari**. Aturan PRD (Q2) berkata: longgarkan hanya bila
   frekuensi menunjukkan terlalu jarang. Itu terpenuhi; pelonggaran mana yang dipilih adalah keputusan pemilik.
 - Jalan lain selain melonggarkan: memperpanjang periode. `signal_components` menyimpan `bpi3` untuk **938 sesi sejak
-  2 Januari 2023** dan `broker_levels` ada sejak tanggal yang sama. Dengan 4,5 kali lebih banyak hari, B usulan kira-kira
-  300 ticker-hari (66 x 938/210 = sekitar 295; ekstrapolasi kasar, bukan hasil hitung). **Belum diperiksa:** dari mana
-  `broker_levels` sebelum 2 November 2026 berasal. Catatan lama menyebut pengumpulan tangga broker baru mulai 2 November;
-  data sebelumnya mungkin isi ulang (backfill) dari sumber lain, dan belum diketahui apakah itu point-in-time. Itu harus
-  dicek (kolom `source`, `source_tier`, `fetched_at`) sebelum dipakai untuk uji retrospektif.
+  2 Januari 2023**. Dengan 4,5 kali lebih banyak hari, B usulan kira-kira 300 ticker-hari (66 x 938/210 = sekitar 295;
+  ekstrapolasi kasar, bukan hasil hitung).
+
+## Asal data `broker_levels` dan `bpi3` sebelum 2 November 2026 (dicek 10 Desember 2026, baca-saja)
+
+| Periode | Sesi | Sumber | Diambil | Selisih sesi ke pengambilan |
+|---|---|---|---|---|
+| 2 Januari 2023 sampai 30 Oktober 2026 | 910 | `vektorgauss`, tier 3, `vg-broker/2` | 27 September sampai 13 November 2026 (`broker_levels`: 2 sampai 13 November) | 3 sampai 1.411 hari, median **649** |
+| 2 November sampai 9 Desember 2026 | 28 | sama | di hari sesi atau sampai 5 hari kemudian | median 0 |
+
+- **Semua 910 sesi lama adalah isi ulang (backfill)** dari sumber yang sama dengan pengumpulan harian, diambil belakangan.
+  `bpi3` untuk sesi itu dihitung sekaligus pada **21 November 2026** (median 660 hari sesudah sesinya) dengan ruleset
+  2026-11-21.1, jadi definisinya konsisten dengan yang sekarang.
+- **Tidak point-in-time** (aturan A.1): tidak ada bukti bahwa isi tabel itu sama dengan yang tersedia sebelum 08.00 WIB
+  hari berikutnya pada tahun 2023 sampai 2026; sumber bisa saja merevisi riwayatnya. Itu tidak bisa dibuktikan dari data.
+- **Cakupan saham tidak sempit:** tangga broker ada untuk 301 (akhir 2023), 304 (akhir 2024), 495 (akhir 2025) dan 360
+  (9 Desember 2026) saham, yang mencakup **98,2% sampai 99,2% nilai transaksi** pada tiap sampel akhir tahun. Saham yang sudah
+  tidak diperdagangkan sekarang tetapi aktif saat itu hanya 6 (2023, 3 di antaranya punya tangga), 2 (2024), 1 (2025):
+  bias penyintas kecil. (Dugaan kriteria pemilihan: "semua saham likuid" seperti `brokerfull.py`; kriteria pastinya
+  untuk backfill belum saya baca.)
+- Ambang `BPI_HIGH = 0,10` ditetapkan dari sebaran 5 November 2026 (catatan kode); untuk 2023 sampai Oktober 2026 itu
+  praktis di luar sampel, tetapi sebaran pada tahun-tahun itu belum dilihat.
+
+**Kesimpulan:** data 2023 sampai Oktober 2026 boleh dipakai untuk uji **retrospektif**, berlabel retrospektif
+(F.4 langkah 3), dan **tidak** sebagai bukti forward. Hanya data sejak tanggal pembekuan yang boleh disebut forward.
+
 - Hitungan ini memakai flow tersimpan; hanya saham yang dikoleksi brokernya (sekitar 344 per hari) punya flow, jadi B hanya
   mungkin untuk saham itu.
 - Koreksi catatan lama: `V2-PROGRESS.md` menulis bahwa flow hanya ada untuk "sekitar 25 sesi"; itu salah, lihat di atas.
@@ -77,6 +98,6 @@ likuid.
 
 ## Keputusan yang dibutuhkan (F.4 langkah 1 sampai 2)
 
-1. Tetap dengan parameter usulan lalu memperpanjang periode ke 2023 (setelah asal data flow dicek), atau melonggarkan satu atau lebih angka di atas?
+1. Tetap dengan parameter usulan lalu memperpanjang periode ke 2023 (asal data sudah dicek: backfill, retrospektif saja), atau melonggarkan satu atau lebih angka di atas?
 2. Bila melonggarkan: angka mana? (Tabel di atas hanya hitungan; tidak ada return yang dilihat.)
 3. Baru sesudah itu parameter dibekukan (nomor versi + hash) dan dicatat sebagai amandemen register.

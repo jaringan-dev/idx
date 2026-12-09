@@ -28,7 +28,7 @@ Per 10 Desember 2026, 01.00 WIB. Baca ini dulu saat melanjutkan.
 
 ## Menunggu jawaban pemilik
 
-0. **Frekuensi B terlalu jarang** (66 dari 300 yang dibutuhkan dalam 210 hari). Pilih: perpanjang periode ke 2023 (cek asal data `broker_levels` sebelum 2 November 2026 dulu) atau longgarkan parameter. Rincian di `V2-FREKUENSI-ABC.md`.
+0. **Frekuensi B terlalu jarang** (66 dari 300 yang dibutuhkan dalam 210 hari). Pilih: perpanjang periode ke 2023 (asal data sudah dicek 10 Desember: backfill dari sumber yang sama, `bpi3` dihitung 21 November, jadi **retrospektif saja**) atau longgarkan parameter. Rincian di `V2-FREKUENSI-ABC.md`.
 
 1. **"IDX tetap Python"?** Usul: ya. Percobaan lanjutan dengan profil browser lain ditolak pengaman Claude Code.
 
@@ -110,7 +110,7 @@ Hal yang saya putuskan sendiri karena teksnya tidak menentukan (periksa, ubah bi
 **Tahap 3b selesai (10 Desember 2026):** ekspor baca-saja 360 sesi (`parity/export3.sql`, 26 MB, di luar repo) dan program
 `examples/freq_count.rs`. Hasil lengkap di `V2-FREKUENSI-ABC.md`: A 3.671 ticker-hari, C 757 (bergerombol), **B 66 dalam 210
 hari**, kurang dari seperlima syarat 300. Pelonggaran satu angka paling banyak menggandakan B. Koreksi: flow tersimpan ada
-sejak 2 Januari 2023 (938 sesi), bukan hanya ~25 sesi; asal data sebelum 2 November 2026 belum diperiksa. `TechParams`
+sejak 2 Januari 2023 (938 sesi), bukan hanya ~25 sesi; asal data sebelum 2 November 2026 sudah diperiksa: backfill (910 sesi, diambil 27 September sampai 13 November 2026), tidak point-in-time, cakupan 98 sampai 99% nilai transaksi. `TechParams`
 (default = usulan) ditambahkan supaya parameter bisa diubah satu per satu dan nanti dibekukan.
 
 Tahap 3c (menunggu pemilik): putuskan perpanjang periode atau longgarkan, lalu bekukan parameter (nomor versi + hash).
