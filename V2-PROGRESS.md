@@ -117,6 +117,8 @@ sejak 2 Januari 2023 (938 sesi), bukan hanya ~25 sesi; asal data sebelum 2 Novem
 retrospektif): B 353 ticker-hari pada 268 hari dari 149 saham, tersebar antar tahun. Syarat F.2 retrospektif terpenuhi
 tanpa melonggarkan. Masalahnya laju forward (0,38/hari): 300 sinyal butuh sekitar 790 hari bursa.
 
+**Studi 2023-2024 (10 Desember 2026):** `broker_levels` diekspor (14,1 juta baris, `~/vg-data/`, di luar repo); 2025+ tersegel. Hasil ukuran di `V2-STUDI-BROKER-2023-2024.md` (tangga top-25 menutup 99,7% nilai, `bpi3` tersimpan = hitungan ulang 100%, `bpi3` adalah indeks harian).
+
 Tahap 3c (menunggu pemilik): putuskan parameter untuk uji forward, lalu bekukan (nomor versi + hash).
 
 ## Status GitHub (dicek 9 Desember 2026 malam, setelah push tahap 2.1; ketiganya sinkron dengan remote)
