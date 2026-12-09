@@ -28,6 +28,8 @@ Per 10 Desember 2026, 01.00 WIB. Baca ini dulu saat melanjutkan.
 
 ## Menunggu jawaban pemilik
 
+0a. **Sesudah studi return:** bekukan parameter usulan lalu buka periode tersegel 2025-2026 satu kali (disarankan), berhenti, atau eksplorasi lain. Rincian di `V2-STUDI-RETURN-2023-2024.md`.
+
 0. **Frekuensi B** (hitungan 938 hari, 10 Desember): retrospektif **cukup** dengan parameter usulan (353 sinyal pada 268 hari), tetapi laju forward hanya 0,38 per hari, jadi 300 sinyal butuh lebih dari 3 tahun. Putuskan: terima, longgarkan, atau syarat forward lain. [Catatan lama:] dalam 210 hari B hanya 66 dari 300. Pilih: perpanjang periode ke 2023 (asal data sudah dicek 10 Desember: backfill dari sumber yang sama, `bpi3` dihitung 21 November, jadi **retrospektif saja**) atau longgarkan parameter. Rincian di `V2-FREKUENSI-ABC.md`.
 
 1. **"IDX tetap Python"?** Usul: ya. Percobaan lanjutan dengan profil browser lain ditolak pengaman Claude Code.
@@ -118,6 +120,8 @@ retrospektif): B 353 ticker-hari pada 268 hari dari 149 saham, tersebar antar ta
 tanpa melonggarkan. Masalahnya laju forward (0,38/hari): 300 sinyal butuh sekitar 790 hari bursa.
 
 **Studi 2023-2024 (10 Desember 2026):** `broker_levels` diekspor (14,1 juta baris, `~/vg-data/`, di luar repo); 2025+ tersegel. Hasil ukuran di `V2-STUDI-BROKER-2023-2024.md` (tangga top-25 menutup 99,7% nilai, `bpi3` tersimpan = hitungan ulang 100%, `bpi3` adalah indeks harian).
+
+**Studi return 2023-2024 (10 Desember 2026):** `V2-STUDI-RETURN-2023-2024.md`. 7 varian, 14 uji, semua selang memuat 0, p Holm = 1,0; baseline B - C = +0,19% (p 0,55), B - A = 0,00% (p 0,94); semua lengan rugi setelah biaya. Tidak ada alasan mengubah parameter usulan. 2025+ tetap tersegel. Keputusan: bekukan usulan lalu buka 2025-2026 satu kali (disarankan), atau berhenti.
 
 Tahap 3c (menunggu pemilik): putuskan parameter untuk uji forward, lalu bekukan (nomor versi + hash).
 
