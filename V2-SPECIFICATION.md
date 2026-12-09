@@ -145,7 +145,7 @@ UI (dikerjakan di `vektor-gauss-idx`, satu perubahan per langkah, dengan test; d
 
 | ID | Pekerjaan | Selesai bila |
 |---|---|---|
-| U1 | Tabel 10 sesi di `/stock` memuat BPI, net ritel (rentang), dan porsi HAKA | Sesi tanpa data tampil N/A; test gagal pada kode lama |
+| U1 | Tabel 10 sesi di `/stock` memuat BPI, net ritel (rentang), dan porsi HAKA, sejajar dengan harga dan arus asing (tabel riwayat Broker scoring sudah memuat BPI dan HAKA tersendiri) | Sesi tanpa data tampil N/A; test gagal pada kode lama |
 | U2 | Kolom divergensi ritel di `/` | `indeterminate` dan `NULL` tampil berbeda |
 | U3 | Filter `schema:` di run log `/system` | Hanya baris berprefiks itu yang tampil |
 

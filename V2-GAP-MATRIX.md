@@ -137,7 +137,7 @@ Menulis draf `PRAREGISTRASI-*-DRAF.md` boleh sekarang. Membekukannya atau menamb
 | `/`: BPI, aggressor bar, overlap, lencana wash | Ada | `web/templates/home.html:305-320`; kolom aggressor hanya bila >= 10% baris punya data | - |
 | `/`: kolom divergensi ritel | Belum | Dibaca (`retail_div_state`) tetapi hanya masuk kolom Evidence | Kandidat UI |
 | `/stock`: Bandar Power Meter, HAKA/HAKI, matriks overlap, broker map | Ada | `web/templates/stock.html:174`, `:403`, `:409`, `:419` | - |
-| `/stock`: riwayat 10 sesi dengan BPI, ritel, aggressor | Beda | Tabel `stock.html:583` hanya harga, perubahan, asing, nilai | **Kandidat UI paling kecil** |
+| `/stock`: riwayat 10 sesi dengan BPI, ritel, aggressor | Beda | Panel Broker scoring sudah punya tabel BPI, shared, porsi HAKA, dan label ritel vs institusi (koreksi: terlewat pada versi pertama). Tabel "Last 10 sessions" belum memuatnya, dan net ritel dalam rupiah per hari belum tampil | **Kandidat UI paling kecil** |
 | `/stock`: kartu historical edge | Ada | `stock.html:466` | - |
 | `/stock`: stop/target ATR mekanis | Beda (sengaja diganti) | Panel Price zones (`stock.html:491`, `src/vg/zones.py`) menggantikan rencana risiko ATR | Dokumen ikut panel zona |
 | `/eval`: H+1..H+10, CI, q, akumulasi vs wash, sparkline bulanan | Ada | `web/app.py:567`, `:328`; `forward_test.html:86`, `:124`, `:158` | - |
