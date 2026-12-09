@@ -25,7 +25,6 @@ Per 9 Desember 2026, 09.17 WIB. Baca ini dulu saat melanjutkan.
 ## Menunggu jawaban pemilik
 
 1. **"IDX tetap Python"?** Usul: ya. Percobaan lanjutan dengan profil browser lain ditolak pengaman Claude Code.
-2. **Deploy U1** (lihat bawah).
 
 ## Langkah berikutnya
 
@@ -44,7 +43,7 @@ Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIM
 | `vektor-gauss-idx` | sudah di-push sampai `edd0ba4` (U1) |
 | `vektor-gauss-rs` (privat) | sudah di-publish sampai `7051ae4` |
 
-**U1** (tiga kolom di `/stock`) sudah di GitHub, belum di-deploy. Deploy perlu izin dan di luar jam EOD 18.45–21.30 WIB.
+**U1** (tiga kolom di `/stock`) sudah di-deploy ke VPS 9 Desember pagi.
 
 ## Menjalankan ulang
 
