@@ -1,6 +1,6 @@
 # Studi `broker_levels`, hanya 2023-2024 (periode eksplorasi)
 
-Dihitung 10 Desember 2026 dari `~/vg-data/broker_levels.tsv.gz` (ekspor baca-saja). **2025 sampai Desember 2026 tersegel**:
+Dihitung 9 Desember 2026 dari `~/vg-data/broker_levels.tsv.gz` (ekspor baca-saja). **2025 sampai Desember 2026 tersegel**:
 data itu dibuang saat dimuat dan belum dilihat. Skrip: `vektor-gauss-rs/parity/study1_broker_levels.py`. Tidak ada return yang
 dilihat pada studi ini; hanya ukuran data dan sebaran `bpi3`.
 

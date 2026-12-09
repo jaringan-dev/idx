@@ -5,7 +5,7 @@
 
 ## 1. 2023 sampai 2026: 938 hari (retrospektif)
 
-Dihitung 10 Desember 2026 dari ekspor baca-saja 1.100 sesi (13 Mei 2022 sampai 9 Desember 2026): 938 hari sinyal
+Dihitung 9 Desember 2026 dari ekspor baca-saja 1.100 sesi (13 Mei 2022 sampai 9 Desember 2026): 938 hari sinyal
 (2 Januari 2023 sampai 9 Desember 2026), tiap hari memakai riwayat sampai 250 sesi (hari pertama baru punya 162).
 Flow dibaca dari `bpi3` dan `bpi_overlap3` tersimpan; **sebelum 2 November 2026 itu hasil backfill** (lihat bagian asal data), jadi
 semua angka di bagian ini berlabel retrospektif.
@@ -52,7 +52,7 @@ Hitungan per bulan (A / B / C) untuk 48 bulan ada di keluaran program; ringkasny
 
 ## 2. Hitungan awal: 210 hari terakhir (2026)
 
-Dihitung 10 Desember 2026 dari ekspor baca-saja 360 sesi (19 Juni 2025 sampai 9 Desember 2026): 210 hari sinyal
+Dihitung 9 Desember 2026 dari ekspor baca-saja 360 sesi (19 Juni 2025 sampai 9 Desember 2026): 210 hari sinyal
 (27 Januari sampai 9 Desember 2026), tiap hari memakai riwayat sampai 250 sesi. Program:
 `vektor-gauss-rs/crates/vg-core/examples/freq_count.rs`. **Hanya frekuensi, tanpa return**, supaya parameter masih boleh
 diubah (V2-ALGORITHMS F.4). Parameter di sini adalah usulan bagian C dan belum dibekukan.
@@ -119,7 +119,7 @@ likuid.
   2 Januari 2023**. Dengan 4,5 kali lebih banyak hari, B usulan kira-kira 300 ticker-hari (66 x 938/210 = sekitar 295;
   ekstrapolasi kasar, bukan hasil hitung).
 
-## Asal data `broker_levels` dan `bpi3` sebelum 2 November 2026 (dicek 10 Desember 2026, baca-saja)
+## Asal data `broker_levels` dan `bpi3` sebelum 2 November 2026 (dicek 9 Desember 2026, baca-saja)
 
 | Periode | Sesi | Sumber | Diambil | Selisih sesi ke pengambilan |
 |---|---|---|---|---|

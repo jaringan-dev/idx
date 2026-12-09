@@ -1,6 +1,6 @@
 # Studi return, 2023-2024 (eksplorasi)
 
-Dihitung 10 Desember 2026. Program: `vektor-gauss-rs/crates/vg-core/examples/return_study.rs` (flow berjendela dari
+Dihitung 9 Desember 2026. Program: `vektor-gauss-rs/crates/vg-core/examples/return_study.rs` (flow berjendela dari
 `studies/flow_windows_2023_2024.py`, memakai `window_score` produksi apa adanya). **2025 sampai Desember 2026 tersegel**: dibuang saat
 data dimuat, dan program menolak berkas flow bertanggal 2025 ke atas. Ini eksplorasi, **bukan bukti**: tidak ada hasil di sini yang boleh
 disebut Supported atau Not supported.

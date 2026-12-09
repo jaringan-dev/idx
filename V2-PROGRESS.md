@@ -1,6 +1,6 @@
 # Catatan progres Vektor Gauss v2
 
-Per 10 Desember 2026, 01.00 WIB. Baca ini dulu saat melanjutkan.
+Per 9 Desember 2026, 23.30 WIB. Baca ini dulu saat melanjutkan.
 
 ## Posisi sekarang
 
@@ -89,7 +89,7 @@ menyambung ke Postgres (saya tidak menyiasatinya). Karena itu `PgSource` (driver
 lulus kompilasi dan clippy tetapi **belum pernah dijalankan pada database hidup**; itu terjadi saat kode berjalan di VPS
 (tahap 6). Sesi 12 sampai 17 November tidak diulang di sini (lihat 2.2b).
 
-**Tahap 3a selesai (10 Desember 2026, dini hari):** `vg-core::technical` (deret harga disesuaikan, EMA20/50, ATR14 teknikal,
+**Tahap 3a selesai (9 Desember 2026, dini hari):** `vg-core::technical` (deret harga disesuaikan, EMA20/50, ATR14 teknikal,
 lebar Bollinger, squeeze, squeeze_recent, r20/s20, breakout, extension, rasio volume naik/turun, rezim) dan
 `vg-core::setup` (keadaan flow, urutan status D.2, zona masuk D.3 dengan fraksi harga, trigger D.4, lengan A/B/C F.1).
 Diuji: 26 test dengan angka hitungan tangan dan 600 deret acak terhadap acuan Python polos yang independen
@@ -109,19 +109,19 @@ Hal yang saya putuskan sendiri karena teksnya tidak menentukan (periksa, ubah bi
 - Volume tidak disesuaikan terhadap aksi korporasi; harga ya.
 - D.5 (keluar sesudah trigger) belum dibuat; itu bagian evaluasi (tahap 4).
 
-**Tahap 3b selesai (10 Desember 2026):** ekspor baca-saja 360 sesi (`parity/export3.sql`, 26 MB, di luar repo) dan program
+**Tahap 3b selesai (9 Desember 2026):** ekspor baca-saja 360 sesi (`parity/export3.sql`, 26 MB, di luar repo) dan program
 `examples/freq_count.rs`. Hasil lengkap di `V2-FREKUENSI-ABC.md`: A 3.671 ticker-hari, C 757 (bergerombol), **B 66 dalam 210
 hari**, kurang dari seperlima syarat 300. Pelonggaran satu angka paling banyak menggandakan B. Koreksi: flow tersimpan ada
 sejak 2 Januari 2023 (938 sesi), bukan hanya ~25 sesi; asal data sebelum 2 November 2026 sudah diperiksa: backfill (910 sesi, diambil 27 September sampai 13 November 2026), tidak point-in-time, cakupan 98 sampai 99% nilai transaksi. `TechParams`
 (default = usulan) ditambahkan supaya parameter bisa diubah satu per satu dan nanti dibekukan.
 
-**Ditambah 10 Desember 2026:** ekspor 1.100 sesi (`parity/export4.sql`, 73 MB) dan hitungan 938 hari (2023 sampai 2026,
+**Ditambah 9 Desember 2026:** ekspor 1.100 sesi (`parity/export4.sql`, 73 MB) dan hitungan 938 hari (2023 sampai 2026,
 retrospektif): B 353 ticker-hari pada 268 hari dari 149 saham, tersebar antar tahun. Syarat F.2 retrospektif terpenuhi
 tanpa melonggarkan. Masalahnya laju forward (0,38/hari): 300 sinyal butuh sekitar 790 hari bursa.
 
-**Studi 2023-2024 (10 Desember 2026):** `broker_levels` diekspor (14,1 juta baris, `~/vg-data/`, di luar repo); 2025+ tersegel. Hasil ukuran di `V2-STUDI-BROKER-2023-2024.md` (tangga top-25 menutup 99,7% nilai, `bpi3` tersimpan = hitungan ulang 100%, `bpi3` adalah indeks harian).
+**Studi 2023-2024 (9 Desember 2026):** `broker_levels` diekspor (14,1 juta baris, `~/vg-data/`, di luar repo); 2025+ tersegel. Hasil ukuran di `V2-STUDI-BROKER-2023-2024.md` (tangga top-25 menutup 99,7% nilai, `bpi3` tersimpan = hitungan ulang 100%, `bpi3` adalah indeks harian).
 
-**Studi return 2023-2024 (10 Desember 2026):** `V2-STUDI-RETURN-2023-2024.md`. 7 varian, 14 uji, semua selang memuat 0, p Holm = 1,0; baseline B - C = +0,19% (p 0,55), B - A = 0,00% (p 0,94); semua lengan rugi setelah biaya. Tidak ada alasan mengubah parameter usulan. 2025+ tetap tersegel. Keputusan: bekukan usulan lalu buka 2025-2026 satu kali (disarankan), atau berhenti.
+**Studi return 2023-2024 (9 Desember 2026):** `V2-STUDI-RETURN-2023-2024.md`. 7 varian, 14 uji, semua selang memuat 0, p Holm = 1,0; baseline B - C = +0,19% (p 0,55), B - A = 0,00% (p 0,94); semua lengan rugi setelah biaya. Tidak ada alasan mengubah parameter usulan. 2025+ tetap tersegel. Keputusan: bekukan usulan lalu buka 2025-2026 satu kali (disarankan), atau berhenti.
 
 Tahap 3c (menunggu pemilik): putuskan parameter untuk uji forward, lalu bekukan (nomor versi + hash).
 
@@ -150,7 +150,7 @@ cargo test && cargo clippy --all-targets -- -D warnings
 
 ## Pengingat di luar v2
 
-- Keputusan kuota feed arjum: **10 Desember 2026**; paket berakhir sekitar 17 Desember.
+- Keputusan kuota feed arjum: **9 Desember 2026**; paket berakhir sekitar 17 Desember.
 
 ## Dokumen
 
