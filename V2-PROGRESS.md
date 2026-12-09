@@ -14,7 +14,8 @@ Per 9 Desember 2026, 23.30 WIB. Baca ini dulu saat melanjutkan.
 | Tahap 2: komponen dan tag di Rust | **Selesai** (2.1, 2.2a, 2.2b, 2.2c); `PgSource` belum dijalankan pada database hidup |
 | Tahap 3a: `technical/` dan `setup/` di Rust | **Selesai** (kode murni, parameter belum dibekukan) |
 | Tahap 3b: hitungan frekuensi A/B/C | **Selesai**, hasil di `V2-FREKUENSI-ABC.md`: B 353 ticker-hari dalam 938 hari (retrospektif, cukup); laju forward 0,38/hari |
-| Tahap 3c: keputusan parameter dan pembekuan | **Menunggu pemilik** (lihat bagian Menunggu jawaban) |
+| Tahap 3c: pembekuan parameter | **Selesai**: versi 2.0.0 dibekukan (`V2-FREEZE-1.md`, tag `freeze-v2.0.0` di `vektor-gauss-rs`) |
+| Tahap 3d: uji tersegel 2025-2026 (retrospektif) | **Selesai, sekali jalan**: `Inconclusive` (B 153 sinyal < 300); `V2-HASIL-UJI-TERSEGEL-1.md` |
 | Tahap 4 dan seterusnya | Belum |
 
 ## Keputusan yang sudah diambil
@@ -28,7 +29,7 @@ Per 9 Desember 2026, 23.30 WIB. Baca ini dulu saat melanjutkan.
 
 ## Menunggu jawaban pemilik
 
-0a. **Sesudah studi return:** bekukan parameter usulan lalu buka periode tersegel 2025-2026 satu kali (disarankan), berhenti, atau eksplorasi lain. Rincian di `V2-STUDI-RETURN-2023-2024.md`.
+0a. **Sesudah uji tersegel:** daftarkan pertanyaan tambahan untuk forward (mis. A dibanding semesta) sebelum data forward masuk? Mulai tahap 4 (perekam harian v2)? Lihat `V2-HASIL-UJI-TERSEGEL-1.md`.
 
 0. **Frekuensi B** (hitungan 938 hari, 10 Desember): retrospektif **cukup** dengan parameter usulan (353 sinyal pada 268 hari), tetapi laju forward hanya 0,38 per hari, jadi 300 sinyal butuh lebih dari 3 tahun. Putuskan: terima, longgarkan, atau syarat forward lain. [Catatan lama:] dalam 210 hari B hanya 66 dari 300. Pilih: perpanjang periode ke 2023 (asal data sudah dicek 10 Desember: backfill dari sumber yang sama, `bpi3` dihitung 21 November, jadi **retrospektif saja**) atau longgarkan parameter. Rincian di `V2-FREKUENSI-ABC.md`.
 
@@ -123,7 +124,9 @@ tanpa melonggarkan. Masalahnya laju forward (0,38/hari): 300 sinyal butuh sekita
 
 **Studi return 2023-2024 (9 Desember 2026):** `V2-STUDI-RETURN-2023-2024.md`. 7 varian, 14 uji, semua selang memuat 0, p Holm = 1,0; baseline B - C = +0,19% (p 0,55), B - A = 0,00% (p 0,94); semua lengan rugi setelah biaya. Tidak ada alasan mengubah parameter usulan. 2025+ tetap tersegel. Keputusan: bekukan usulan lalu buka 2025-2026 satu kali (disarankan), atau berhenti.
 
-Tahap 3c (menunggu pemilik): putuskan parameter untuk uji forward, lalu bekukan (nomor versi + hash).
+**Opsi A dijalankan (9 Desember 2026, malam):** parameter usulan dibekukan sebagai 2.0.0 (hash manifest `4b5c1a7a...`), aturan keputusan didaftarkan, lalu periode tersegel dibuka satu kali: `Inconclusive` (B 153 sinyal, B-C -0,10% p 0,99; B-A -0,64% p 0,34; semua lengan rugi setelah biaya). Forward dimulai sesudah 9 Desember 2026; perekam harian v2 (tahap 4) belum ada.
+
+Berikutnya: tahap 4 (skema v2 dan perekam harian), D.5, dan keputusan atas pertanyaan tambahan forward.
 
 ## Status GitHub (dicek 9 Desember 2026 malam, setelah push tahap 2.1; ketiganya sinkron dengan remote)
 
@@ -155,4 +158,4 @@ cargo test && cargo clippy --all-targets -- -D warnings
 ## Dokumen
 
 `V2-PRD.md` (produk) · `V2-ALGORITHMS.md` (rumus) · `V2-RUST-DESIGN.md` (arsitektur, hasil tahap 0) ·
-`V2-FREKUENSI-ABC.md` (hitungan frekuensi) · `V2-SPECIFICATION.md` (produksi Python) · `V2-GAP-MATRIX.md` (draf lama vs kode)
+`V2-FREEZE-1.md` (pembekuan 2.0.0) · `V2-HASIL-UJI-TERSEGEL-1.md` · `V2-FREKUENSI-ABC.md` (hitungan frekuensi) · `V2-SPECIFICATION.md` (produksi Python) · `V2-GAP-MATRIX.md` (draf lama vs kode)
