@@ -25,7 +25,7 @@ Per 9 Desember 2026, 09.17 WIB. Baca ini dulu saat melanjutkan.
 ## Menunggu jawaban pemilik
 
 1. **"IDX tetap Python"?** Usul: ya. Percobaan lanjutan dengan profil browser lain ditolak pengaman Claude Code.
-2. **Push** (daftar di bawah), lewat GitHub Desktop.
+2. **Deploy U1** (lihat bawah).
 
 ## Langkah berikutnya
 
@@ -36,18 +36,15 @@ Per 9 Desember 2026, 09.17 WIB. Baca ini dulu saat melanjutkan.
 
 Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIME` muncul.
 
-## Belum di-push
+## Status GitHub (dicek 9 Desember 2026)
 
-Semua perubahan 9 Desember sudah di-commit di laptop.
-
-| Repo | Isi yang belum ada di GitHub |
+| Repo | Status |
 |---|---|
-| `idx` | desain Rust, PRD, algoritma, catatan ini (di atas `8f6fcd5`) |
-| `vektor-gauss-idx` | `edd0ba4` U1 (di atas `1f8c4c8`) |
-| `vektor-gauss-rs` | seluruhnya; belum ada repo di GitHub |
+| `idx` (publik) | sudah di-push sampai `428900f` |
+| `vektor-gauss-idx` | sudah di-push sampai `edd0ba4` (U1) |
+| `vektor-gauss-rs` (privat) | sudah di-publish sampai `7051ae4` |
 
-- **U1** (tiga kolom di `/stock`) belum di-push dan belum di-deploy. Push lewat GitHub Desktop dulu.
-- `idx` publik di GitHub. `vektor-gauss-rs` disarankan privat.
+**U1** (tiga kolom di `/stock`) sudah di GitHub, belum di-deploy. Deploy perlu izin dan di luar jam EOD 18.45–21.30 WIB.
 
 ## Menjalankan ulang
 
