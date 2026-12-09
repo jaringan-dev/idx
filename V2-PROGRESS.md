@@ -1,6 +1,6 @@
 # Catatan progres Vektor Gauss v2
 
-Per 10 Desember 2026, 00.30 WIB. Baca ini dulu saat melanjutkan.
+Per 10 Desember 2026, 01.00 WIB. Baca ini dulu saat melanjutkan.
 
 ## Posisi sekarang
 
@@ -13,7 +13,8 @@ Per 10 Desember 2026, 00.30 WIB. Baca ini dulu saat melanjutkan.
 | Tahap 1: scoring broker di Rust | Selesai, setara dengan Python |
 | Tahap 2: komponen dan tag di Rust | **Selesai** (2.1, 2.2a, 2.2b, 2.2c); `PgSource` belum dijalankan pada database hidup |
 | Tahap 3a: `technical/` dan `setup/` di Rust | **Selesai** (kode murni, parameter belum dibekukan) |
-| Tahap 3b: hitungan frekuensi A/B/C, pembekuan parameter | Belum; perlu ekspor data produksi dan izin |
+| Tahap 3b: hitungan frekuensi A/B/C | **Selesai**, hasil di `V2-FREKUENSI-ABC.md`: B hanya 66 ticker-hari dalam 210 hari (butuh 300) |
+| Tahap 3c: keputusan parameter dan pembekuan | **Menunggu pemilik** (lihat bagian Menunggu jawaban) |
 | Tahap 4 dan seterusnya | Belum |
 
 ## Keputusan yang sudah diambil
@@ -26,6 +27,8 @@ Per 10 Desember 2026, 00.30 WIB. Baca ini dulu saat melanjutkan.
 - Produksi Python, ruleset, dan tag tidak disentuh sampai evaluasi forward (15 Februari dan 1 Maret 2027).
 
 ## Menunggu jawaban pemilik
+
+0. **Frekuensi B terlalu jarang** (66 dari 300 yang dibutuhkan dalam 210 hari). Pilih: perpanjang periode ke 2023 (cek asal data `broker_levels` sebelum 2 November 2026 dulu) atau longgarkan parameter. Rincian di `V2-FREKUENSI-ABC.md`.
 
 1. **"IDX tetap Python"?** Usul: ya. Percobaan lanjutan dengan profil browser lain ditolak pengaman Claude Code.
 
@@ -104,10 +107,13 @@ Hal yang saya putuskan sendiri karena teksnya tidak menentukan (periksa, ubah bi
 - Volume tidak disesuaikan terhadap aksi korporasi; harga ya.
 - D.5 (keluar sesudah trigger) belum dibuat; itu bagian evaluasi (tahap 4).
 
-Tahap 3b: hitungan **frekuensi saja** (F.4 langkah 1): berapa sinyal A, B, C per hari, tanpa return. Butuh ekspor
-riwayat harga >= 150 sesi untuk semua saham plus `bpi3`/`overlap3` per sesi. Catatan: `broker_levels` baru dikumpulkan
-sejak 2 November 2026, jadi `bpi3` dan keadaan flow hanya ada untuk sekitar 25 sesi; lengan A dan B hanya bisa dihitung
-untuk rentang itu.
+**Tahap 3b selesai (10 Desember 2026):** ekspor baca-saja 360 sesi (`parity/export3.sql`, 26 MB, di luar repo) dan program
+`examples/freq_count.rs`. Hasil lengkap di `V2-FREKUENSI-ABC.md`: A 3.671 ticker-hari, C 757 (bergerombol), **B 66 dalam 210
+hari**, kurang dari seperlima syarat 300. Pelonggaran satu angka paling banyak menggandakan B. Koreksi: flow tersimpan ada
+sejak 2 Januari 2023 (938 sesi), bukan hanya ~25 sesi; asal data sebelum 2 November 2026 belum diperiksa. `TechParams`
+(default = usulan) ditambahkan supaya parameter bisa diubah satu per satu dan nanti dibekukan.
+
+Tahap 3c (menunggu pemilik): putuskan perpanjang periode atau longgarkan, lalu bekukan parameter (nomor versi + hash).
 
 ## Status GitHub (dicek 9 Desember 2026 malam, setelah push tahap 2.1; ketiganya sinkron dengan remote)
 
@@ -139,4 +145,4 @@ cargo test && cargo clippy --all-targets -- -D warnings
 ## Dokumen
 
 `V2-PRD.md` (produk) · `V2-ALGORITHMS.md` (rumus) · `V2-RUST-DESIGN.md` (arsitektur, hasil tahap 0) ·
-`V2-SPECIFICATION.md` (produksi Python) · `V2-GAP-MATRIX.md` (draf lama vs kode)
+`V2-FREKUENSI-ABC.md` (hitungan frekuensi) · `V2-SPECIFICATION.md` (produksi Python) · `V2-GAP-MATRIX.md` (draf lama vs kode)
