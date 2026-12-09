@@ -1,5 +1,8 @@
 # Vektor Gauss Versi 2: spesifikasi
 
+> Sejak 9 Desember 2026 dokumen ini hanya mengatur **produksi Python** selama transisi. Rancangan v2 (bandarmologi
+> dan teknikal, zona dan trigger, Rust) ada di `V2-PRD.md`, `V2-ALGORITHMS.md`, dan `V2-RUST-DESIGN.md`.
+
 Ditulis 9 Desember 2026. Kode acuan: `vektor-gauss-idx` commit `1f8c4c8`. Selisih rinci antara draf lama dan kode ada di
 `V2-GAP-MATRIX.md`.
 

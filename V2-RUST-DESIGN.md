@@ -1,12 +1,15 @@
 # Desain rombak ke Rust (Vektor Gauss v2)
 
-Status: **tahap 1 selesai** (`vg-core` scoring, di folder lokal `vektor-gauss-rs`); tahap lain masih usulan. Ditulis
+Dokumen arsitektur untuk `V2-PRD.md`; rumus ada di `V2-ALGORITHMS.md`.
+
+Status: **tahap 1 selesai** (`vg-core` scoring, di folder lokal `vektor-gauss-rs`); rancangan disetujui
+pemilik (9 Desember 2026), tahap lain belum dikerjakan. Ditulis
 9 Desember 2026 dari kode `vektor-gauss-idx@1f8c4c8`. Tahap 1: 25 test lulus dan 40.000 kasus acak tanpa beda dengan
 Python. Pada data asli 20 sesi (11 November s/d 8 Desember 2026, 18.894 saham-hari) juga tanpa beda. Pengukuran dasar kecepatan (tahap 0) belum dikerjakan.
 
 Sumber kedua adalah catatan "Rancangan Awal Cargo Workspace & Kontrak Struct vg-core (Rust)" di notebook pemilik.
-Yang saya terima hanya ringkasannya (nama crate, struct, dan fungsi). Semua yang berasal dari sana ditandai
-**[ringkasan]** dan belum dicocokkan dengan dokumen aslinya.
+Yang saya terima hanya ringkasannya (nama crate, struct, dan fungsi) dan satu catatan arsitektur (bagian 9). Semua
+yang berasal dari sana ditandai **[ringkasan]**; daftar field struct di dokumen aslinya belum saya lihat.
 
 ## 1. Tujuan dan cara menilainya
 
@@ -26,30 +29,74 @@ perlu izin.
 ## 2. Batas
 
 - Python tetap produksi sampai **paling cepat 1 Maret 2027**.
-- Rust hanya **membaca** data. Tidak menulis ke tabel produksi dan tidak memanggil feed tanpa izin.
+- Rust hanya **membaca** tabel yang ada. Tidak menulis ke tabel produksi dan tidak memanggil feed tanpa izin.
+  Hasil v2 ditulis ke skema PostgreSQL tersendiri (bagian 3.3).
 - Engine Python, ruleset, outcomes2, dan tag tidak diubah.
 - Identitas aturan sinyal adalah sha256 atas konstanta dan **teks sumber Python** (`src/vg/ruleset.py`). Engine Rust
   tidak mungkin punya identitas yang sama. Penggantian engine harus dicatat sebagai amandemen di
   `FORWARD-REGISTER.md` dengan bukti kesetaraan, dan diputuskan pemilik.
 
-## 3. Workspace
+## 3. Arsitektur
 
-Lima crate **[ringkasan]**, dipetakan ke kode Python:
+### 3.1 Crate
 
 | Crate | Isi | Asal Python (`src/vg/`) |
 |---|---|---|
-| `vg-core` | Hitungan murni: scoring, batas pasti, komponen, klasifikasi tag | `engine/`, `broker_bounds.py`, `disclosure_rules.py` |
-| `vg-db` | Query dan tipe baris | `db/`, query yang sekarang ada di `engine/`; skema `db/schema.sql` (45 tabel) |
-| `vg-sources` | Pengambilan data | `sources/`, `collect.py`, `arjum_collect.py`, `brokerfull.py`, `tradeflow.py` |
-| `vg-cli` | Perintah `vg`, EOD, notifikasi | `__main__.py`, `digest.py`, `telegram.py`, `status.py` |
+| `vg-core` | Hitungan murni, tanpa DB, jaringan, atau jam sistem | `engine/`, `broker_bounds.py`, `disclosure_rules.py` |
+| `vg-db` | Query, tipe baris, migrasi skema `v2` | `db/`, query di `engine/` |
+| `vg-sources` | Pengambilan dan parsing data | `sources/`, `collect.py`, `arjum_collect.py`, `brokerfull.py`, `tradeflow.py` |
+| `vg-cli` | Perintah, urutan EOD, notifikasi | `__main__.py`, `digest.py`, `telegram.py`, `status.py` |
 | `vg-web` | Dashboard | `web/` (39 route) |
 
-Arah ketergantungan: `vg-core` tidak bergantung pada crate lain; `vg-db` dan `vg-sources` bergantung pada `vg-core`;
-`vg-cli` dan `vg-web` di atasnya.
+Ketergantungan satu arah: `vg-core` ← `vg-db`, `vg-sources` ← `vg-cli`, `vg-web`.
 
-**Tidak ikut dipindahkan pada tahap awal:** modul `*_research.py` (sekitar 3.300 baris), `outcomes2.py`,
-`forward_eval.py`, dan `opsmcp.py`. Riset dan evaluasi tetap di Python, dan `vg-web` membaca hasil yang mereka simpan.
-Evaluator tidak boleh berganti di tengah periode evaluasi.
+Isi `vg-core` (disetujui pemilik, 9 Desember 2026). Folder dibuat saat ada isinya.
+
+| Folder | Isi | Lapisan | Keadaan |
+|---|---|---|---|
+| `contracts/` | `market`, `ownership` (KSEI, free float, keterbukaan), `signal` | masukan, keluaran | `market`, `signal` ada |
+| `concentration/` | BPI, konsentrasi pembeli bersih | B | ada |
+| `orderflow/` | HAKA/HAKI | B | ada |
+| `cohort/` | daftar broker, rentang pasti, divergensi ritel | B | ada |
+| `anomaly/` | wash | B | tahap 2 |
+| `components/` | arus asing, ATR, kekuatan relatif, KSEI | B | tahap 2 |
+| `tags/` | klasifikasi tag | B | tahap 2 |
+| `technical/` | EMA, squeeze, breakout, support/resistance, rezim | C | tahap 3 |
+| `setup/` | status, zona, trigger sebagai mesin keadaan | D | tahap 3 |
+| `params.rs` | semua ambang, bernomor versi dan ber-hash | semua | tahap 2 |
+
+Lapisan B (bandarmologi) dan C (`technical/`) tidak saling mengimpor; hanya `setup/` yang menggabungkan.
+`evaluation/` tidak dibuat sekarang: penilaian tag tetap di Python (lihat akhir bagian 3). Test berada di dalam tiap
+crate, karena folder `tests/` di akar workspace tidak dijalankan Cargo.
+
+### 3.2 Alur EOD
+
+```
+vg-sources ─> tabel yang ada (dibaca) ─> vg-db memuat satu sesi sekaligus (bukan query per saham)
+   ─> vg-core: flow, technical, setup ─> vg-db menulis skema v2 ─> vg-web membaca ─> notifikasi
+```
+
+Riwayat yang dimuat: flow 26 sesi; teknikal minimal 150 sesi (EMA50), disesuaikan aksi korporasi.
+
+### 3.3 Data
+
+Tabel yang ada tidak diubah. Tambahan bersifat aditif, di skema `v2` pada database yang sama:
+
+| Tabel | Isi | Aturan tulis |
+|---|---|---|
+| `v2.flow_features` | komponen dan tag hitungan Rust | boleh dihitung ulang |
+| `v2.technical_features` | indikator lapisan C | boleh dihitung ulang |
+| `v2.setups` | status, zona, stop, level per saham per sesi | boleh dihitung ulang |
+| `v2.setup_events` | `TRIGGERED`, `CANCELLED`, `EXPIRED`, selesai | hanya tambah |
+| `v2.setup_snapshot` | pertama kali sinyal terlihat, dengan versi dan hash parameter | hanya tambah; dasar uji forward |
+
+Membuat skema ini di database produksi memerlukan izin pemilik. Sebelum ada izin, kerjakan di salinan lokal.
+
+Jam forward setup baru berjalan setelah ada proses harian yang mengisi `v2.setup_snapshot` sebelum 08:00 WIB. Sampai
+saat itu semua hasil berstatus retrospektif.
+
+**Tidak ikut dipindahkan pada tahap awal:** `*_research.py` (sekitar 3.300 baris), `outcomes2.py`, `forward_eval.py`,
+dan `opsmcp.py`. Evaluator tag tidak boleh berganti di tengah periode evaluasi.
 
 ## 4. Kontrak `vg-core`
 
@@ -113,17 +160,22 @@ Kasus uji awal diambil dari `tests/test_scoring.py` (19 test), lalu data asli ya
 
 ## 6. Urutan kerja
 
-| Tahap | Isi | Lulus bila |
-|---|---|---|
-| 0 | Pasang toolchain, ukur dasar kecepatan | Angka dasar tercatat |
-| 1 | `vg-core`: `evaluate_session` (scoring) dan batas pasti | Kasus uji Python lulus di Rust |
-| 2 | `vg-core`: komponen dan tag; `vg-db` baca | Kesetaraan pada minimal 20 sesi nyata |
-| 3 | `vg-web`, dimulai dari `/stock` | Halaman memuat angka yang sama dengan versi Python |
-| 4 | `vg-sources` | Pengambilan IDX dan feed terbukti berjalan (bagian 7) |
-| 5 | `vg-cli` dan EOD, berjalan bayangan | Hasil sama dengan produksi selama minimal 20 hari bursa |
-| 6 | Penggantian | Keputusan pemilik dan amandemen register, setelah 1 Maret 2027 |
+Semua bagian masuk rilis pertama (keputusan pemilik); urutan ini hanya menentukan mana dulu. Tonggak M ada di
+`V2-PRD.md` bagian 7.
 
-Untuk tahap 5, `scripts/compare_shadow.sh` sudah punya pola membandingkan database utama dengan database bayangan.
+| Tahap | Isi | Lulus bila | Tonggak |
+|---|---|---|---|
+| 0 | Ukur dasar kecepatan; buktikan pengambilan IDX dan pembacaan PDF di Rust (bagian 7) | Angka dan hasil uji tercatat | M1 |
+| 1 | `vg-core` scoring dan batas pasti | **Selesai** | |
+| 2 | `vg-core` komponen dan tag; `vg-db` baca | Sama dengan Python pada >= 20 sesi asli | M2 |
+| 3 | `vg-core` `technical` dan `setup`; hitungan frekuensi A/B/C | Test per rumus; parameter dibekukan | M3 |
+| 4 | Uji retrospektif A/B/C; skema `v2` dan rekaman harian | Status bukti tercatat | M4 |
+| 5 | `vg-web`, dimulai dari `/stock` | Angka sama dengan Python; halaman setup jalan | M5 |
+| 6 | `vg-sources`, `vg-cli`, EOD bayangan | Hasil sama selama >= 20 hari bursa | M6 |
+| 7 | Penggantian | Sesudah 1 Maret 2027, keputusan pemilik, amandemen register | M7 |
+
+Tahap 0 memuat uji risiko terbesar lebih awal. `scripts/compare_shadow.sh` sudah punya pola perbandingan database
+bayangan.
 
 ## 7. Risiko
 
@@ -135,10 +187,57 @@ Untuk tahap 5, `scripts/compare_shadow.sh` sudah punya pola membandingkan databa
 | ±29.600 baris test Python tidak berpindah otomatis | Tiap crate membawa test sendiri sebelum dinyatakan lulus |
 | Kesetaraan hanya pada data contoh | Selalu diulang dengan data asli |
 
+### 7.1 Hasil tahap 0a dan 0b (9 Desember 2026, dari laptop)
+
+| Uji | Hasil |
+|---|---|
+| 0a. PDF keterbukaan di Rust (`pdf-extract`, parser disalin dari Python) | Sama dengan Python: 106 field, 8 baris transaksi, 0 beda. Hanya **dua** contoh dengan satu templat; PDF free float dan arsip lebih luas belum diuji |
+| 0b. IDX dari Rust (`wreq` 6.0.0-rc.31, meniru Chrome 149) | **Gagal:** HTTP 403 halaman tantangan Cloudflare, pada halaman pembuka dan endpoint data |
+| Pembanding: `curl_cffi` 0.16.3 dari laptop yang sama, beberapa menit kemudian | Lolos: HTTP 200, 944 saham sesi 8 Desember |
+
+Kesimpulan: **pengambilan IDX tetap di Python** (keputusan PRD nomor 5). Sebabnya belum diketahui; hanya satu profil
+browser yang dicoba, dan percobaan lanjutan tidak dilakukan. `wreq` juga masih versi rilis kandidat dan butuh `cmake`
+serta `libclang` untuk dikompilasi. Parser PDF boleh dipindahkan setelah diuji pada arsip yang lebih besar.
+
+Konsekuensi arsitektur: `vg-sources` untuk IDX berupa program Python kecil yang tetap menulis ke tabel yang sama;
+bagian Rust membaca dari database. Kode percobaan ada di `vektor-gauss-rs/spikes/`.
+
 ## 8. Keputusan yang masih terbuka
 
-1. **Repo Rust di GitHub.** `vektor-gauss-rs` sudah menjadi repo git lokal (`c8458fb`); belum ada di GitHub.
-2. **Pustaka database dan web.** Ringkasan tidak menyebutnya.
-3. **Nol pengganti data kosong:** tiru dulu atau langsung diperbaiki (bagian 5).
-4. **Perubahan U1** (tiga kolom di `/stock`) belum di-commit: dipakai di Python atau dibatalkan.
-5. **Dokumen asli dari notebook:** simpan ke `idx/draft/` supaya bagian bertanda **[ringkasan]** bisa dicocokkan.
+1. **Repo Rust di GitHub.** `vektor-gauss-rs` baru repo git lokal (`c8458fb`). Usul: privat.
+2. **Pustaka database dan web.** Usul: `sqlx` atau `tokio-postgres`, `axum`, template `askama`; dipilih saat tahap 2.
+3. **Nol pengganti data kosong** di lapisan flow: tiru dulu demi kesetaraan (usul), perbaiki sesudahnya.
+4. **Dokumen asli dari notebook:** simpan ke `idx/draft/` supaya bagian bertanda **[ringkasan]** bisa dicocokkan.
+
+## 9. Pencocokan dengan catatan arsitektur notebook (9 Desember 2026)
+
+Catatan itu sendiri menyebut sebagian isinya berasal dari draf dan diskusi, sehingga perlu disesuaikan dengan kode.
+
+### 9.1 "Arah arsitektur baru" untuk `src/vg/`
+
+| Butir catatan | Keadaan di `vektor-gauss-idx` |
+|---|---|
+| Sumber data Tier 0 + Tier 3 | Sudah berjalan |
+| Pydantic v2, `psycopg` tanpa ORM, upsert, migrasi aditif | Sudah berjalan (`db/schema.sql` memakai `ADD COLUMN IF NOT EXISTS`) |
+| BPI, rasio agresor, divergensi ritel, filter `AKUM-NETRAL-WASH` berstatus probation | Sudah berjalan |
+| Batas uji maju `VG_FORWARD_SINCE` | Sudah berjalan |
+| Dashboard `:8787`, EOD, Telegram, healthcheck | Sudah berjalan |
+| Lingkungan WSL2 | Tidak sesuai: produksi memakai cron di VPS (`ARCHITECTURE.md`) |
+| Gaya visual "Quantitative Pro Terminal" | Tidak ada di repo produksi; keputusan tampilan, terpisah dari porting |
+
+Jadi bagian ini bukan pekerjaan baru. Untuk Rust, ia adalah daftar hal yang harus tetap ada setelah dipindahkan.
+
+### 9.2 Workspace Rust
+
+Nama kelima crate sama dengan bagian 3. Pembagian isi `vg-core` menurut catatan:
+
+| Bagian menurut catatan | Di `vg-core` sekarang |
+|---|---|
+| Kontrak data | `contracts/` |
+| Konsentrasi broker, order flow | `concentration/`, `orderflow/` |
+| Kohort partisipan | `cohort/` |
+| Deteksi anomali/manipulasi | Belum ada. Aturan wash (`is_wash`) menyusul bersama tag (tahap 2) |
+| Evaluasi outcomes | **Berbeda:** tetap di Python sampai evaluasi forward selesai (bagian 3), dipindahkan terakhir |
+
+Rust menulis hanya ke skema `v2` (tahap 4) dan, saat EOD bayangan, ke database bayangan (tahap 6). Tabel produksi yang
+ada hanya dibaca (bagian 2).
