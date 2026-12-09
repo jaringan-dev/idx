@@ -1,6 +1,6 @@
 # Catatan progres Vektor Gauss v2
 
-Per 9 Desember 2026, 23.00 WIB. Baca ini dulu saat melanjutkan.
+Per 10 Desember 2026, 00.30 WIB. Baca ini dulu saat melanjutkan.
 
 ## Posisi sekarang
 
@@ -12,7 +12,9 @@ Per 9 Desember 2026, 23.00 WIB. Baca ini dulu saat melanjutkan.
 | Tahap 0c: ukur kecepatan sekarang | Belum; perlu izin SSH baca-saja |
 | Tahap 1: scoring broker di Rust | Selesai, setara dengan Python |
 | Tahap 2: komponen dan tag di Rust | **Selesai** (2.1, 2.2a, 2.2b, 2.2c); `PgSource` belum dijalankan pada database hidup |
-| Tahap 3 dan seterusnya | Belum |
+| Tahap 3a: `technical/` dan `setup/` di Rust | **Selesai** (kode murni, parameter belum dibekukan) |
+| Tahap 3b: hitungan frekuensi A/B/C, pembekuan parameter | Belum; perlu ekspor data produksi dan izin |
+| Tahap 4 dan seterusnya | Belum |
 
 ## Keputusan yang sudah diambil
 
@@ -82,7 +84,30 @@ menyambung ke Postgres (saya tidak menyiasatinya). Karena itu `PgSource` (driver
 lulus kompilasi dan clippy tetapi **belum pernah dijalankan pada database hidup**; itu terjadi saat kode berjalan di VPS
 (tahap 6). Sesi 12 sampai 17 November tidak diulang di sini (lihat 2.2b).
 
-Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIME` muncul.
+**Tahap 3a selesai (10 Desember 2026, dini hari):** `vg-core::technical` (deret harga disesuaikan, EMA20/50, ATR14 teknikal,
+lebar Bollinger, squeeze, squeeze_recent, r20/s20, breakout, extension, rasio volume naik/turun, rezim) dan
+`vg-core::setup` (keadaan flow, urutan status D.2, zona masuk D.3 dengan fraksi harga, trigger D.4, lengan A/B/C F.1).
+Diuji: 26 test dengan angka hitungan tangan dan 600 deret acak terhadap acuan Python polos yang independen
+(`parity/ta_gen.py`). Keduanya saya tulis dari teks `V2-ALGORITHMS.md`, jadi menangkap salah-hitung tetapi **tidak** salah
+baca spesifikasi.
+
+Hal yang saya putuskan sendiri karena teksnya tidak menentukan (periksa, ubah bila tidak sesuai):
+- Persentil ke-10 memakai interpolasi linear (default numpy), pada 60 nilai `bbw20` sesi sebelumnya.
+- `squeeze` memakai `<=`; `breakout` memakai `>` (ketat); `trend` UP/DOWN memakai ketidaksamaan ketat.
+- "Riwayat minimum 20" untuk `r20`, `s20`, `breakout` dan rasio volume saya baca 20 sesi **sebelum** hari t, jadi butuh
+  21 sesi (rasio volume juga butuh close sebelum sesi pertama jendelanya).
+- "Indikator wajib" untuk status `UNKNOWN` = `trend`, `atr14_ta`, `extension`, `squeeze_recent`, `breakout`. Akibatnya saham
+  dengan riwayat < 150 sesi (EMA50 butuh 3 x 50) selalu `UNKNOWN`/N/A, termasuk untuk status Wash dan Distribution.
+- Rezim `BEAR` = indeks di bawah EMA50 **dan** kurang dari separuh saham likuid di atas EMA50-nya; selain Bull dan Bear
+  adalah `NEUTRAL` (termasuk tepat 50%).
+- `cost3` kosong bila salah satu dari tiga pembeli teratas tidak punya `val` atau `avg_price` positif.
+- Volume tidak disesuaikan terhadap aksi korporasi; harga ya.
+- D.5 (keluar sesudah trigger) belum dibuat; itu bagian evaluasi (tahap 4).
+
+Tahap 3b: hitungan **frekuensi saja** (F.4 langkah 1): berapa sinyal A, B, C per hari, tanpa return. Butuh ekspor
+riwayat harga >= 150 sesi untuk semua saham plus `bpi3`/`overlap3` per sesi. Catatan: `broker_levels` baru dikumpulkan
+sejak 2 November 2026, jadi `bpi3` dan keadaan flow hanya ada untuk sekitar 25 sesi; lengan A dan B hanya bisa dihitung
+untuk rentang itu.
 
 ## Status GitHub (dicek 9 Desember 2026 malam, setelah push tahap 2.1; ketiganya sinkron dengan remote)
 
