@@ -1,6 +1,6 @@
 # Catatan progres Vektor Gauss v2
 
-Per 9 Desember 2026, 09.17 WIB. Baca ini dulu saat melanjutkan.
+Per 9 Desember 2026, 20.59 WIB. Baca ini dulu saat melanjutkan.
 
 ## Posisi sekarang
 
@@ -35,12 +35,12 @@ Per 9 Desember 2026, 09.17 WIB. Baca ini dulu saat melanjutkan.
 
 Sesudahnya tahap 3: `technical/` dan `setup/`, lalu hitung seberapa sering `PRIME` muncul.
 
-## Status GitHub (dicek 9 Desember 2026)
+## Status GitHub (dicek 9 Desember 2026 malam; ketiganya bersih dan sinkron dengan remote)
 
 | Repo | Status |
 |---|---|
 | `idx` (publik) | sudah di-push sampai `428900f` |
-| `vektor-gauss-idx` | sudah di-push sampai `edd0ba4` (U1) |
+| `vektor-gauss-idx` | sudah di-push sampai `426189d` (catatan deploy U1) |
 | `vektor-gauss-rs` (privat) | sudah di-publish sampai `7051ae4` |
 
 **U1** (tiga kolom di `/stock`) sudah di-deploy ke VPS 9 Desember pagi.
